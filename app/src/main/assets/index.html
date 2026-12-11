@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Plumber Material List</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#F6F8FA;color:#0F172A;padding-bottom:84px}
+  .top{position:sticky;top:0;z-index:20;background:#0F4C81;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+  .top h1{margin:0;font-size:17px}
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:16px;margin-bottom:14px}
+  .btn{background:#0F4C81;color:#fff;border:none;border-radius:12px;padding:12px 16px;font-weight:600;font-size:14px;cursor:pointer;min-height:44px}
+  .btn-outline{background:#fff;color:#0F4C81;border:1px solid #CBD5E1}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .tab{padding:10px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;font-weight:600;font-size:13px}
+  .tab.active{background:#0F4C81;color:#fff;border-color:#0F4C81}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F1F5F9;gap:10px}
+  .qty{display:flex;align-items:center;gap:6px}
+  .qty button{width:38px;height:38px;border-radius:10px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:18px;font-weight:700}
+  .qty input{width:50px;height:38px;text-align:center;border:1px solid #CBD5E1;border-radius:10px;font-weight:700}
+  input.field,select.field{width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;margin-bottom:10px;font-size:14px}
+  .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #E2E8F0;display:grid;grid-template-columns:repeat(3,1fr);height:64px}
+  .nav button{background:none;border:none;font-size:12px;font-weight:600;color:#64748B}
+  .nav button.active{color:#0F4C81}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Plumber Material List</h1>
+  <span style="font-size:12px;opacity:.9">ADEPU RAVIKUMAR</span>
+</div>
+<div class="wrap" id="app"></div>
+<div class="nav">
+  <button id="nav-welcome" class="active" onclick="go('welcome')">Welcome</button>
+  <button id="nav-builder" onclick="go('builder')">Material List</button>
+  <button id="nav-saved" onclick="go('saved')">Saved Lists</button>
+</div>
+<script>
+const CATALOG = [
+  {id:'c1',cat:'CPVC',name:'CPVC Pipe SDR 11 (3m)',size:'3/4"',unit:'Len'},
+  {id:'c2',cat:'CPVC',name:'CPVC Elbow 90 deg',size:'3/4"',unit:'Nos'},
+  {id:'c3',cat:'CPVC',name:'CPVC Brass Elbow',size:'3/4" x 1/2"',unit:'Nos'},
+  {id:'c4',cat:'CPVC',name:'CPVC Plain Tee',size:'3/4"',unit:'Nos'},
+  {id:'c5',cat:'CPVC',name:'CPVC Ball Valve',size:'1"',unit:'Nos'},
+  {id:'c6',cat:'CPVC',name:'CPVC Solvent Cement',size:'250ml',unit:'Tin'},
+  {id:'s1',cat:'SWR',name:'SWR Pipe Type B (3m)',size:'110mm (4")',unit:'Len'},
+  {id:'s2',cat:'SWR',name:'SWR Bend 87.5 deg',size:'110mm (4")',unit:'Nos'},
+  {id:'s3',cat:'SWR',name:'SWR Door Tee',size:'110mm (4")',unit:'Nos'},
+  {id:'s4',cat:'SWR',name:'Multi Floor Trap',size:'110 x 75mm',unit:'Nos'},
+  {id:'o1',cat:'OTHER',name:'CP Brass Angle Cock',size:'1/2"',unit:'Nos'},
+  {id:'o2',cat:'OTHER',name:'Health Faucet Set',size:'1.2m',unit:'Set'},
+  {id:'o3',cat:'OTHER',name:'PTFE Teflon Tape',size:'12mm',unit:'Roll'},
+  {id:'o4',cat:'OTHER',name:'White Cement',size:'1 Kg',unit:'Pack'}
+];
+let tab='welcome', cat='CPVC', job={customer:'',site:'',date:new Date().toISOString().slice(0,10)}, qty={};
+let saved=JSON.parse(localStorage.getItem('ml_saved')||'[]');
+function go(t){tab=t;['welcome','builder','saved'].forEach(x=>document.getElementById('nav-'+x).classList.toggle('active',x===t));render();}
+function setQ(id,v){qty[id]=Math.max(0,parseInt(v||'0',10)||0);render();}
+function saveList(){
+  const items=CATALOG.filter(i=>qty[i.id]>0).map(i=>({...i,quantity:qty[i.id]}));
+  if(!items.length){alert('Add at least one material quantity first.');return;}
+  saved.unshift({id:Date.now(),job:{...job},items});
+  localStorage.setItem('ml_saved',JSON.stringify(saved));
+  go('saved');
+}
+function loadSaved(idx){
+  const s=saved[idx]; job={...s.job}; qty={}; s.items.forEach(i=>qty[i.id]=i.quantity); go('builder');
+}
+function render(){
+  const el=document.getElementById('app');
+  if(tab==='welcome'){
+    el.innerHTML='<div class="card"><h2 style="margin-top:0">Welcome to Plumber Material List</h2><p style="color:#475569;line-height:1.5">Offline plumbing job estimator for CPVC, SWR, and Sanitary items. Created by ADEPU RAVIKUMAR · 9177257431.</p><button class="btn" style="width:100%" onclick="go(\'builder\')">Start New Material List</button></div>';
+    return;
+  }
+  if(tab==='saved'){
+    el.innerHTML='<div class="card"><h3 style="margin-top:0">Saved Lists ('+saved.length+')</h3>'+(saved.length?saved.map((s,i)=>'<div class="row"><div><b>'+(s.job.customer||'Plumbing Job')+'</b><div style="font-size:12px;color:#64748B">'+s.job.date+' · '+s.items.length+' items</div></div><button class="btn btn-outline" onclick="loadSaved('+i+')">Edit</button></div>').join(''):'<p style="color:#64748B">No saved lists yet.</p>')+'</div>';
+    return;
+  }
+  const rows=CATALOG.filter(i=>i.cat===cat).map(i=>'<div class="row"><div><b>'+i.name+'</b><div style="font-size:12px;color:#64748B">'+i.size+' · '+i.unit+'</div></div><div class="qty"><button onclick="setQ(\''+i.id+'\','+((qty[i.id]||0)-1)+')">-</button><input type="number" value="'+(qty[i.id]||0)+'" onchange="setQ(\''+i.id+'\',this.value)" /><button onclick="setQ(\''+i.id+'\','+((qty[i.id]||0)+1)+')">+</button></div></div>').join('');
+  el.innerHTML='<div class="card"><input class="field" placeholder="Customer / Job Name" value="'+job.customer+'" oninput="job.customer=this.value" /><input class="field" placeholder="Site Address" value="'+job.site+'" oninput="job.site=this.value" /></div><div class="tabs"><button class="tab '+(cat==='CPVC'?'active':'')+'" onclick="cat=\'CPVC\';render()">CPVC</button><button class="tab '+(cat==='SWR'?'active':'')+'" onclick="cat=\'SWR\';render()">SWR</button><button class="tab '+(cat==='OTHER'?'active':'')+'" onclick="cat=\'OTHER\';render()">OTHER</button></div><div class="card">'+rows+'</div><button class="btn" style="width:100%" onclick="saveList()">Save Material List</button>';
+}
+render();
+</script>
+</body>
+</html>
